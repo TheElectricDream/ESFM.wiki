@@ -1,6 +1,0 @@
-title: traj.rate_deg_s
-file: +traj/rate_deg_s.m
-summary: The instantaneous spin rate in degrees per second, by a central difference of the angle over ±0.05 s, so the spline wobble is included.
----
-## | The Whole Function
-A fixed half-step of 50 ms, the angle difference across it divided by the step, converted to degrees.

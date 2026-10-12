@@ -1,8 +1,0 @@
-title: traj.pose
-file: +traj/pose.m
-summary: The object-to-camera pose at each requested time: a rotation (as nine columns) from the angle, and a translation. Used everywhere a point must be projected at a time.
----
-## | Signature And Help
-Trajectory and times; the convention `X_camera = R·X_object + T` is stated in the help.
-## @theta = traj.angle(trajectory, t); | Angle, Rotation, Translation
-[[traj.angle|traj-angle]] gives the angle, [[geom.rodrigues|geom-rodrigues]] the rotation about the fixed axis, [[traj.translation|traj-translation]] the translation.

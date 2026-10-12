@@ -1,9 +1,0 @@
-title: adjust.robust_cost
-file: +adjust/robust_cost.m
-summary: The number the adjuster minimises: a Cauchy loss on the image residuals (large errors count less and less, so an outlier observation cannot drag the solution) plus plain squares on the prior and depth rows.
-math: `C = Σ_image c² log(1 + r²/c²) + Σ_rest r²`, with c = `cauchy_px` (4 px). For small r the first term is ≈ r², for large r it grows only logarithmically.
----
-## | Signature And Help
-Residuals in, one number out.
-## @% This is pretty straightforward, the cost associated with the image | Cauchy Plus Squares
-`log1p` evaluates log(1 + x) accurately for small x; the prior and depth rows are summed squared.
