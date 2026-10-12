@@ -1,0 +1,39 @@
+title: surface.compute
+file: +surface/compute.m
+summary: The front end of the pipeline. For every event it decides whether the event belongs to a clean, moving edge (`accept`) and, if so, how fast that edge moves across itself in the image (`flow`, the normal flow in pixels per second). It does this by fitting planes to small space-time boxes of events with [[surface.fit_cells|surface-fit_cells]], on several overlapping grids, and keeping for each event the best fit among the boxes that contain it. Roughly a third of the raw events survive; the rest (flicker, noise, blobs) never reach the rest of the pipeline.
+novel: Overlapping plane-fit grids with best-of selection. The classic plane fit uses one fixed grid of cells, so an edge that straddles a cell border is fitted badly or rejected. Here the same cell size is fitted on grids shifted by `stride_px` in x and y (and by half a window in time), and each event keeps the most planar valid estimate among all the cells that contain it. Flow vectors are never averaged across grids; an event takes exactly one cell's answer. This recovers events a single grid rejects and sharpens the flow at cell borders.
+---
+## | Signature And Help
+Events in, an accept mask and a flow vector per event out. The help block explains the overlapping grids and the time-window arguments.
+## @% Count up the total number of events | Outputs Start Empty
+`N` events; nothing accepted and zero flow until a cell says otherwise.
+## @% Separate the events we want results FOR | Target Versus Support Events
+Results are only wanted for events inside the requested time window, but the cells at the window's ends need the events just outside it to be fitted properly. `target` marks events to report; `support` marks the events used for fitting (the window widened by one cell duration on each side).
+## @if nargin >= 3 && ~isempty(time_range) | Validate The Window
+When a time range is given its shape and order are checked, and the two masks are computed from the event times. The original timestamps are kept because shifting them would move the grid.
+## @% Nothing requested: leave the full-length | Early Exit
+No target events: return the all-false, all-zero outputs.
+## @% Start by grouping events according to their polarity | Fit ON And OFF Separately
+An edge produces ON events on one side and OFF events on the other; fitting them separately gives two cleaner planes than one mixed cloud. `groups` is a list of masks, one per polarity (or one for all events when the option is off).
+## @% Missing stride preserves callers | The Stride
+Older callers without `stride_px` get the original behaviour (stride = cell width, no overlap). Both numbers are validated; the stride must divide the cell width exactly, so the shifted grids line up on a lattice.
+## @% Retain the original grid offsets | Temporal Offsets
+The base grid has offset zero. With `two_offset_grids` a second grid shifted by half a cell in x, y and time is added, as in the original method.
+## @if round(phases) > 1 | The Lattice Of Spatial Offsets
+With overlap (cell width / stride > 1), every combination of x shift and y shift at multiples of the stride is used, each with every temporal offset; `ndgrid` enumerates them. Diagonal shifts alone would leave uncovered corners, as the comment notes.
+## @% Start looking through all of the polarity groups | Loop Over Polarities
+`idx` are the support events of this polarity; an empty group is skipped.
+## @% Rank all containing cells, requiring each candidate | Best-So-Far Per Event
+For each event: whether any cell has accepted it, the planarity of the best cell so far (lower is flatter, start at infinity) and that cell's velocity.
+## @% Start the for-loop and loop over all offset cases | Loop Over Grids
+Each offset is one full grid.
+## @% Calculate the surface velocities | Fit This Grid
+[[surface.fit_cells|surface-fit_cells]] fits every cell of this grid and returns, per event, the fit quality and velocity of the cell the event fell into.
+## @% Calculate if a grid is acceptable | The Three Acceptance Tests
+A cell's events are accepted when the cell had enough events with a time-tilted plane (`f.ok`), the plane is thin enough relative to its width (`planarity`), and enough events pile onto the same pixel after motion compensation with the fitted velocity (`support`): the fitted velocity really sharpens the edge.
+## @% Check that the current planarity values is the best | Is This Cell Better?
+Better means accepted and flatter than the best so far.
+## @% Populate the arrays | Keep The Better Fit
+Those events take this cell's planarity and velocity.
+## @% Fit using all supporting events, but publish only requested ones | Write Only The Target Events
+Only target events are written back, at their original indices so the outputs line up with `ev`; support-only events outside the window stay unreported.

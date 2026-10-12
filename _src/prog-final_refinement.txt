@@ -1,0 +1,20 @@
+title: prog.final_refinement
+file: +prog/final_refinement.m
+summary: The offline refinement after the loop: everything is refined with the well-observed landmarks, landmarks that reproject poorly are dropped, and the survivors are refined again. It uses the whole run, so its trajectory is a smoothed offline estimate.
+---
+## | Signature And Help
+The map after the closure, the end time, camera and configuration; the output fields are listed.
+## @tr = map.traj; | Start From The Map
+Trajectory, points and count.
+## @% Everything free, over the whole run | Free Everything
+Mean motion and the spline over the whole interval.
+## @% Pass 1: well-observed landmarks only | First Pass
+Landmarks with at least `final.min_obs` observations, and their observations, through [[adjust.refine|adjust-refine]].
+## @% Drop landmarks that reproject poorly across their observations | Drop Bad Landmarks
+The RMS across-edge residual per landmark; those above `max_point_rms_px` are removed; at least one must remain.
+## @% Pass 2: the survivors | Second Pass
+Refine again with the survivors; recompute the residuals.
+## @% Landmarks seen over most of a full rotation | Revisit Flag
+A landmark whose observations span more than `revisit_fraction` of a period was seen over most of a turn (diagnostic only).
+## @final = struct('traj', tr | The Result Struct
+Trajectory, points, kept ids, observations, residuals, the flag and both passes' diagnostics.

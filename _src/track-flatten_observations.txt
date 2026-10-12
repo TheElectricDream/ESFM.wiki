@@ -1,0 +1,10 @@
+title: track.flatten_observations
+file: +track/flatten_observations.m
+summary: Converts the F×N×4 observation table back into flat lists (slice index, track index, pixel, normal), one row per actual observation, which is the form the triangulation and the adjuster take.
+---
+## | Signature And Help
+The table in; four aligned lists out.
+## @[fi, ii] = find(isfinite(obs(:, :, 1))) | Where The Observations Are
+`find` on the finite entries of the first channel gives the slice and track index of every observation.
+## @sz = size(obs); | Pull The Four Values
+`sub2ind` turns (slice, track, channel) triples into linear indices; the pixel coordinates and the normal are read with them, and the normal is renormalised with [[geom.unit_rows|geom-unit_rows]].

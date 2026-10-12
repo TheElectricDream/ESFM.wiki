@@ -1,0 +1,8 @@
+title: geom.select
+file: +geom/select.m
+summary: Picks rows out of a rotation struct. Poses are computed once per slice time, while several observations share a slice, so this turns per-time rotations into per-observation rotations by indexing every field the same way.
+---
+## | Signature And Help
+A rotation struct and the row indices to keep.
+## @Rs = structfun | Index Every Field
+`structfun` applies the indexing `e(idx)` to each of the nine fields and rebuilds the struct, which is shorter and safer than nine indexing lines.

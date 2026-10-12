@@ -1,0 +1,14 @@
+title: prog.seed_candidates
+file: +prog/seed_candidates.m
+summary: Starts new candidate tracks from the events that neither a landmark nor an existing candidate used: the events are binned into square cells, and every cell with enough events that share one flow direction starts one candidate at the cell's mean warped position, moving with the cell's mean normal flow.
+---
+## | Signature And Help
+Candidates, warped events, the slice, the availability mask, the time and the configuration.
+## @pool = find(available); | Unused Events
+None means nothing to seed.
+## @% Bin the events into grid cells (sorted by cell, as in gold) | Grid Cells
+Cell indices from the warped positions, grouped, and counted.
+## @% A seed carries its edge normal and a starting covariance: tight | Seed Covariance
+The unit flow directions; the comment explains the covariance shape.
+## @for j = find(count >= cfg.prog.cand_min_events)' | One Seed Per Coherent Cell
+The cell's events, their mean direction and its coherence (resultant length); incoherent cells are skipped. The normal, its tangent, the mean position and velocity, and the covariance built in the normal/tangent frame: tight across the edge, loose along it, loose in velocity. The field order must match the map's candidate struct.

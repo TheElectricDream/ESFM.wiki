@@ -1,0 +1,22 @@
+title: adjust.prior_jacobian
+file: +adjust/prior_jacobian.m
+summary: The derivatives of the prior rows as sparse triplets. Every prior but the centroid is linear in the parameters, so its derivatives are the coefficients of the residual equations; the centroid row depends on the current axis and is rebuilt each iteration.
+---
+## | Signature And Help
+Returns rows (into the full residual vector), global columns and values.
+## @% First we extract some parameters and setup some empty cell arrays | Weights And Containers
+Knot count, landmark count, spacing and the converted weights; triplets are collected in cells.
+## @% Curvature rows - stencil [1 -2 1] on knots j, j+1, j+2 | Curvature Derivatives
+For the second-difference stencil, each curvature row touches three consecutive coefficients with weights 1, −2, 1 over h²; angular rows first, then the three translation axes, the latter zeroed beyond the supported knots.
+## @% Angular pull rows, then total velocity rows | Pull And Velocity Derivatives
+The pull rows are the identity times the pull weight. The velocity rows take the nonzeros of `D_velocity` (restricted to supported knots) and, for the drift, a column of the velocity weight on parameter 5 + d.
+## @% Gauge rows - the spline weights at t0 on the four active knots | Gauge Derivatives
+The four basis weights at `t0`, for the angle row and the three translation rows.
+## @% Initial correction-velocity gauge: derivative of the cubic basis | Velocity-Gauge Derivatives
+The basis derivative weights at `t0` on the translation coefficients.
+## @row  = row + 7; | Centroid Row: Landmarks
+The centroid coordinate along the axis is `a·mean(X)`, so its derivative with respect to each landmark coordinate d is `c·a_d/N`.
+## @% Centroid row - derivative with respect to the two axis tangent | Centroid Row: Axis
+Moving the axis along a tangent changes the projection of the centroid by `c·(t·X̄)` for each tangent.
+## @rows = vertcat(rows{:}); | Concatenate
+All triplets as three columns.

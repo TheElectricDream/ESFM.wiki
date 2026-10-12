@@ -1,0 +1,23 @@
+title: adjust.prior_residuals
+file: +adjust/prior_residuals.m
+summary: The regularisation rows: a curvature penalty on both splines (smooth motion), a pull of the angular correction toward zero (the mean rate should carry the rotation), a penalty on the total translation velocity (the target is nearly stationary), and gauge rows that pin the correction and its slope at `t0` and the landmark centroid along the spin axis, so the problem has no free-floating directions.
+novel: Priors tuned to a spinning rigid target. The angular curvature weight is large (250 px per deg/s²) because the lab spin is nearly constant, the translation curvature is weak (1 px per permille/s²) and a strong total-velocity prior (3000) encodes a stationary target; this combination was found on 2026-10-05/06 to be what stops the translation from drifting along the bas-relief valley. The velocity prior acts on the physical velocity (drift V plus spline slope), so a free V cannot bypass it. The gauges fix the model's seven internal freedoms: angle and position at `t0`, the velocity gauge that makes V the initial velocity, and the centroid along the axis.
+---
+## | Signature And Help
+The rows are listed in order in the help.
+## @% First we extract some parameters | Coefficients And Spacing
+The angular and translation coefficients and the knot spacing.
+## @% Then we extract the weights and include the unit conversions | Weights In Pixel Units
+The curvature weights are converted so that the configuration values read as "pixels per deg/s²" and "pixels per permille/s²".
+## @% Curvature: the second difference of the coefficients divided by h^2 | Curvature Rows
+The second difference of consecutive coefficients over h² is the spline's second derivative at the knots: an acceleration penalty. Translation curvature rows beyond the supported knots are zeroed (unsupported future coefficients are not an endpoint condition).
+## @% Keep angular pull. Translation uses total velocity | Pull And Velocity Rows
+A weak pull of every angular coefficient toward zero; the translation velocity rows are `D_velocity·m + V`, the spline's velocity control values plus the drift, zeroed beyond the support, times the velocity weight.
+## @% Gauge: the spline correction at t0 must be zero | Gauge At t₀
+The angular and translation corrections evaluated at `t0` must be zero, so the rotation at `t0` is the identity and the position is `[c, 1]`; this also fixes the scale through the unit depth.
+## @% Resolve V += dv, m_j -= knot_time_j*dv | Velocity Gauge
+Without it, adding a velocity to V and subtracting the same ramp from the spline leaves T(t) unchanged; the slope of the correction at `t0` is forced to zero, so V is the initial velocity.
+## @% Axial-origin gauge: pin the landmark centroid | Centroid Gauge
+Sliding every landmark along the spin axis (and the origin with it) changes nothing visible, so the landmark centroid's coordinate along the axis is pinned.
+## @r = [r_curv_rot; r_curv_trans; r_pull_rot | Stack
+All prior rows in the documented order.

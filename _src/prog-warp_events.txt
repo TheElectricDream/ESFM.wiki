@@ -1,0 +1,12 @@
+title: prog.warp_events
+file: +prog/warp_events.m
+summary: Moves every event of a slice to where its edge would be at the slice centre, along its normal flow, so the slice's smear collapses into sharp edges at one instant. Normal flow only describes motion across the edge, so the warp sharpens edges across their width, not along them.
+---
+## | Signature And Help
+The slice and its centre time.
+## @% Time of each event relative to the slice centre | Time Offsets
+Positive after the centre.
+## @% Move each event along its normal flow to the centre time | Warp
+Position minus flow times the offset.
+## @% Direction of motion across the edge -- used to gate claims by edge | Flow Directions
+The unit flow direction per event, which the gates use for orientation and sign.

@@ -1,0 +1,14 @@
+title: prog.predict
+file: +prog/predict.m
+summary: Where every live landmark projects at the slice centre, how fast its projection moves in the image (by a central difference of the projection a half slice before and after), and whether it is in front of the camera and inside the image.
+---
+## | Signature And Help
+The prediction rows refer to `pred.ids`, not to landmark row numbers, as the help warns.
+## @pred.ids = find(map.alive); | Live Landmarks
+Their ids and coordinates.
+## @% Where each landmark projects at the slice centre | Projection At tc
+[[traj.pose|traj-pose]] at the centre time, then [[geom.project|geom-project]].
+## @% Image velocity by central difference of the projection at tc +/- h | Image Velocity
+The projection at tc + h minus the projection at tc − h, over 2h: the predicted flow of each landmark's edge, used to gate the direction of claimed events.
+## @% Visible: in front of the camera and inside the image plus a margin | Visibility
+Positive depth beyond the minimum, and inside the image enlarged by the margin (an edge just outside can still own events inside).

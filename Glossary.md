@@ -1,0 +1,22 @@
+# Glossary
+
+- **Event**: one pixel reporting a brightness change at one microsecond, with a polarity (ON: brighter, OFF: darker).
+- **Normal flow**: the speed of an edge across itself in the image, in pixels per second. An event camera cannot see motion along an edge (the aperture problem), only across it.
+- **Accepted event**: an event the front end judged to be on a clean, moving edge; only these carry a normal flow and enter the pipeline.
+- **Slice**: 0.1 s of events. Events of a slice are warped to its centre time along their normal flow so they line up on sharp edges.
+- **Track**: a 2-D edge fragment followed through slices (time, position, edge normal per slice). A track is not a landmark; it becomes one when triangulated.
+- **Landmark**: a 3-D point fixed to the target's body.
+- **Observation**: one landmark seen at one time: `[time, id, u, v, nx, ny]`, the pixel and the edge normal there.
+- **Candidate**: a 2-D track inside the loop that has not yet earned a 3-D position.
+- **Map**: the landmarks, their observations and the current trajectory, carried from slice to slice.
+- **Trajectory**: the motion model: spin axis, rate, body centre, drift, and the two spline corrections.
+- **Knot**: a control time of the B-spline corrections, every 1 s.
+- **Adjustment**: a bundle adjustment: moving motion parameters and landmarks together to minimise the reprojection cost.
+- **Normal residual**: the pixel error of an observation measured across its edge; the pipeline's main error measure (RMS about 1.2 px at the end).
+- **Prior**: a residual that encodes an expectation rather than a measurement (smooth motion, a stationary target).
+- **Gauge**: a direction the data cannot pin down (the angle at t₀, the position at t₀, sliding the cloud along the axis); fixed by a gauge row.
+- **Closure**: correcting the rate so that landmarks seen one revolution earlier line up with the events again.
+- **Alias**: with a periodic solar-cell texture, a landmark one cell pitch off also finds events; the closure's enemy.
+- **Phantom landmark**: a reflection of a lamp in the panel glass, a rigid-looking front at the wrong depth.
+- **Model units**: the solver's length unit: the range to the body centre at t₀ is 1. The blind span scale converts to metres.
+- **Hidden landmark**: a landmark not seen for 15 s; it may vote in the closure.

@@ -1,0 +1,8 @@
+title: geom.unit_rows
+file: +geom/unit_rows.m
+summary: Scales every row of a matrix to unit length, used for edge normals and flow directions, without ever dividing by zero.
+---
+## | Signature And Help
+One vector per row in, the same vectors at unit length out.
+## @u = v ./ max | Divide By The Row Norm
+`vecnorm(v, 2, 2)` is the Euclidean length of each row; `max(·, 1e-12)` keeps a zero row from producing NaN (it stays zero instead).

@@ -1,0 +1,30 @@
+title: prog.update_candidates
+file: +prog/update_candidates.m
+summary: Extends the 2-D candidate tracks with the events no landmark claimed: each candidate predicts its position with constant velocity, gathers the available warped events in a small disc that move its way, and updates a Kalman filter on position and velocity from their centroid and mean normal flow. Candidates that miss too many consecutive slices are dropped. It is the in-loop version of [[track.track_events|track-track_events]].
+---
+## | Signature And Help
+Candidates, the warped events, the raw slice, the availability mask, the time and the configuration; each history row is the filtered position at the slice centre with the events' mean normal.
+## @E = size(warped, 1); | Nothing Taken Yet
+No events used; no candidates means nothing to do.
+## @% Consecutive misses allowed, from the configured gap in seconds | Allowed Misses
+The gap in seconds divided by the slice length.
+## @% Kalman filter on (x, y, vx, vy): constant velocity over one slice | Kalman Matrices
+The same constant-velocity model and acceleration noise as the tracker; `D` is the unit flow direction per event.
+## @% Predict every candidate at tc (every slice is processed, so one step) | Predict
+Each candidate advances one slice with its covariance grown by the process noise.
+## @% Available events near each prediction (indices into POOL) | Neighbours
+A range search over the available events only, within the candidate gate.
+## @% Older candidates claim first | Order
+By history length, descending.
+## @keep = true(n_c, 1); | Update Loop
+Each candidate in turn.
+## @% Nearby events not already used, moving the candidate's way | Direction Gate
+Neighbours not yet taken, with a flow direction within the cosine threshold of the candidate's normal.
+## @if numel(ids) >= cfg.prog.cand_min_events | Enough Events: Kalman Update
+The events are taken; the measurement is the centroid offset and the mean normal-flow speed along the new normal; the standard Kalman update follows with the velocity noise scaled by the measured speed; the state, normal and time are stored and a history row appended; the miss counter resets.
+## @else | Miss
+No update, one more miss.
+## @keep(i) = c.miss <= max_miss; | Keep Or Drop
+Candidates within the allowed misses survive.
+## @cand = cand(keep); | Drop The Rest
+Compact the array.

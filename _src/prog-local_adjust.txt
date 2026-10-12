@@ -1,0 +1,14 @@
+title: prog.local_adjust
+file: +prog/local_adjust.m
+summary: Every knot spacing, the recent motion and the recently seen landmarks are refined together: the spline coefficients of the last three seconds, and every landmark observed in that window using all of its observations, so older history anchors the structure while the recent motion adjusts. The mean motion stays fixed.
+---
+## | Signature And Help
+Map, time, camera, configuration.
+## @window = cfg.prog.local_window_s; | Window
+Three knot spacings.
+## @% Landmarks observed in the recent window, and all their observations | Rows And Points
+Observations inside the window give the landmark set; all observations of those landmarks are used.
+## @% Recent spline coefficients only | Free Motion
+The knots of the window, mean motion fixed.
+## @[map.traj, map.X, info] = adjust.refine | Refine
+[[adjust.refine|adjust-refine]] with the local iteration budget.

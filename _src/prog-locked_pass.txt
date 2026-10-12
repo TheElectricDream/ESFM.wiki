@@ -1,0 +1,16 @@
+title: prog.locked_pass
+file: +prog/locked_pass.m
+summary: Runs the slice processing of the loop over a window with the motion held fixed: the same predict, claim, candidate tracking and promotion as [[prog.step|prog-step]], but no motion correction, and the local and global adjustments move landmarks only. With the motion right, a landmark that returns after a hidden interval is claimed under its old id.
+---
+## | Signature And Help
+Events, the motion, the seed landmarks and their observations, the window, configuration and camera.
+## @map = prog.create_map(trajectory, landmarks, observations); | A Map With Frozen Knots
+[[prog.create_map|prog-create_map]] from the seeds; the spline stays frozen so [[prog.step|prog-step]] skips the correction.
+## @dt      = cfg.data.slice_s; | Slices
+Slice centres over the window and the slice index from [[prog.slice_events|prog-slice_events]].
+## @n_at_global = size(map.O, 1); | Loop Over Slices
+Each slice goes through [[prog.step|prog-step]].
+## @% Landmarks seen in the recent window, adjusted with the motion held | Local Landmark Adjustment
+Every knot spacing, the landmarks seen in the local window are refined (all their observations) with no motion parameters free.
+## @% Every landmark, whenever the map has grown enough | Global Landmark Adjustment
+When the observations grew by the configured factor, every live landmark is refined, motion still held.

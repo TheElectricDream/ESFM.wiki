@@ -1,0 +1,18 @@
+title: traj.increment_trajectory
+file: +traj/increment_trajectory.m
+summary: Applies one optimiser step to a trajectory. The step is a flat vector of 8 + 4K numbers in a fixed order (axis tangents, rate, centre, drift, angular coefficients, translation coefficients); every parameter is added except the axis, which is moved in its tangent plane and renormalised so it stays a unit vector.
+---
+## | Signature And Help
+The parameter order is documented here; zeros mean "frozen".
+## @% Since the parameter vector is so uniquely dimensioned | Check The Length
+The vector must be a column of exactly 8 + 4K entries.
+## @% Now we want to create the two tangent directions | Tangents Of The Current Axis
+From [[geom.axis_tangent|geom-axis_tangent]]: the first two parameters are steps along these.
+## @% Next we step the axis in the tangent plane | Move The Axis On The Sphere
+Add the tangent steps and renormalise.
+## @% Since the we are assuming the mean-motion parameters | Rate, Centre, Drift
+Plain addition for the linear parameters.
+## @% Finally, the spline coefficients also need to be incremented | Spline Coefficients
+The next K entries go to the angular coefficients; the remaining 3K are reshaped to K×3 for the translation coefficients.
+## @% Implicit expansion would silently turn a shape mismatch | Shape Check
+A wrong shape would be expanded silently by MATLAB into a matrix, so the shapes are asserted.

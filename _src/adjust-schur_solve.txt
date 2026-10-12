@@ -1,0 +1,25 @@
+title: adjust.schur_solve
+file: +adjust/schur_solve.m
+summary: Solves the damped normal equations in block form for one damping value: eliminates the landmarks through the Schur complement (3×3 inverses, a dense motion system), back-substitutes, and applies the centroid row with the Sherman–Morrison formula. The result equals the full sparse solve to rounding (`tests/test_schur_step.m`), and each attempt costs about 30 ms where the sparse solve cost 70.
+math: With damped blocks Uλ = U + λDm and Vλ,k = Vk + λDk: the reduced system `S dm = bm − Σₖ Wₖ Vλ,ₖ⁻¹ bₖ` with `S = Uλ − Σₖ Wₖ Vλ,ₖ⁻¹ Wₖᵀ`, then `dlₖ = Vλ,ₖ⁻¹ (bₖ − Wₖᵀ dm)`. The rank-one centroid term: `(H + z zᵀ)⁻¹ b = y₀ − y_z (zᵀy₀)/(1 + zᵀy_z)` with `y₀ = H⁻¹b`, `y_z = H⁻¹z`, so the block solve runs on two right-hand sides at once.
+---
+## | Signature And Help
+The block struct and the damping; the step in the solver's column order.
+## @n_m = sch.n_m; | Damping Terms
+`λ·max(diag, 1e-9)` per column.
+## @% Damped blocks | Add The Damping
+To U's diagonal and to the diagonal of every Vₖ; the 3×3 inverses are taken page-wise.
+## @% Two right-hand sides at once: -g, and z for the rank-one update | Solve Two Systems
+`−g` and `z` as the two columns of B.
+## @d0 = Y(:, 1); | Sherman–Morrison
+Combine the two solutions into the step; if z is zero (no centroid contribution) the plain solution is used.
+## @function Y = solve_blocks | Block Solve
+With no free landmarks it is a dense solve on U alone.
+## @% Landmark rows of B, as pages of [3, nb] per landmark | Landmark Right-Hand Sides
+Reshaped into one 3 × nb page per landmark.
+## @if n_m == 0 | Landmarks Only
+With no free motion parameters each landmark solves independently with its inverse.
+## @% Schur complement on the motion block | Reduced Motion System
+Z = W·V⁻¹ page-wise; S = U − Z·Wᵀ as one dense product (the pages reshaped to matrices); the reduced right-hand side; a dense solve for the motion step.
+## @% Back-substitution into the landmark blocks | Back-Substitution
+`bₖ − Wₖᵀ dm` per landmark, multiplied by the inverse, reshaped back to the column order.

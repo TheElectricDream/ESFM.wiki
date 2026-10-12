@@ -1,0 +1,8 @@
+title: geom.apply_pose
+file: +geom/apply_pose.m
+summary: Moves points from the object (body) frame into the camera frame with a different rigid transform per row: `Y = R·X + T`. The rotation is given as nine column vectors (one entry of the matrix each), so thousands of points, each with its own pose, are transformed in one vectorised line.
+---
+## | Signature And Help
+The rotation struct `R` holds r11…r33, each an M×1 column; `T` is M×3; `xobj` is M×3.
+## @Y = [R.r11 | The Matrix Product, Written Out
+Each output coordinate is one row of the 3×3 product written explicitly: `Y1 = r11·X1 + r12·X2 + r13·X3 + T1`, and likewise for rows 2 and 3. Element-wise products (`.*`) make this one expression per coordinate over all M points at once, which is why the pipeline stores rotations as columns rather than 3×3×M arrays.

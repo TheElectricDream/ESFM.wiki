@@ -1,0 +1,14 @@
+title: prog.correct_motion
+file: +prog/correct_motion.m
+summary: A small motion-only adjustment run every slice: the spline coefficients active in the last three seconds are refined from this slice's claims and the recent observations, with the mean motion and every landmark held fixed. The released window includes the coefficient that starts at this slice, which no observation constrains yet, so the curvature prior extrapolates the motion smoothly into the next slice.
+---
+## | Signature And Help
+The map, this slice's claim rows, the slice time, the camera and the configuration.
+## @window = cfg.prog.local_window_s; | The Local Window
+Three knot spacings.
+## @% Recent observations plus this slice's claims | Recent Rows
+Observations within the window plus the new claims (not yet committed).
+## @% Only the spline coefficients active in the recent window move | Free Parameters
+[[traj.select_free_parameters|traj-select_free_parameters]] without the mean motion, for the knots of the window.
+## @% Motion-only refinement: no landmark is free | Refine
+[[adjust.refine|adjust-refine]] with an empty landmark set and the small correction budget (three iterations).

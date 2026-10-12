@@ -1,0 +1,14 @@
+title: adjust.apply_step
+file: +adjust/apply_step.m
+summary: Applies a solver step: the free motion entries go into the full parameter vector (zeros elsewhere) and through [[traj.increment_trajectory|traj-increment_trajectory]]; the free landmarks are moved by their three entries each.
+---
+## | Signature And Help
+Problem, current estimate and the step.
+## @% We can do a couple sanity checks first | Length Check
+The step must have exactly one entry per solver column.
+## @% First we create a vector of zeros 'p' of the same length | Full Parameter Vector
+Zeros, i.e. frozen, everywhere.
+## @% Then we store the actual increments from the optimizer 'd' | Motion Increment
+The free entries are placed and the trajectory incremented.
+## @% Finally, we increment the [x, y, z] for all free landmarks | Landmark Increment
+The remaining entries, three per free landmark, reshaped to rows and added.

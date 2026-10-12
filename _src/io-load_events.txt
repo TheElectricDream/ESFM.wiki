@@ -1,0 +1,18 @@
+title: io.load_events
+file: +io/load_events.m
+summary: Reads an event recording from the pipeline's HDF5 file into one struct `ev` with a timestamp, a pixel column, a pixel row and a polarity per event, keeps only the events inside the time window of `cfg.data`, and converts the timestamps from microseconds to seconds counted from the recording's first event. Every later stage works on this struct.
+---
+## | Signature And Help
+The function takes the `data` section of the configuration (folder, file name, start and end time) and returns the event struct. The help block states that.
+## @% Define the path | The File To Read
+`fullfile` joins the folder and the file name into one path, with the right separator for the operating system.
+## @% Import event data | Read The Four Datasets
+The HDF5 file has one dataset per column of the event table. `h5read` loads each whole column; timestamps, x and y are converted to double so the arithmetic that follows is in floating point, and polarity to a small signed integer (`int8`) because it only ever holds −1 or +1.
+## @% Convert timestamps | Seconds From The First Event
+The camera writes microsecond timestamps as large integers. Subtracting the first one makes time start at zero, and dividing by one million turns microseconds into seconds. Every time in the pipeline (`cfg.data.start_time_s`, slice centres, trajectory knots) is on this clock.
+## @% Get range of useful data | Which Events Are Inside The Window
+A logical mask: true for events whose time is at or after the start time and before the end time.
+## @% Extract data within the range | Keep Only Those Events
+The mask is applied to all four columns so they stay aligned: element k of `t`, `x`, `y` and `p` still describe the same event.
+## @% Set the polarity to be between | Polarity As −1 And +1
+The file stores polarity as 0 (OFF, brightness decreased) and 1 (ON, increased). Anything not positive becomes −1, so the sign of `p` tells the direction of the brightness change.

@@ -1,0 +1,37 @@
+title: adjust.image_blocks
+file: +adjust/image_blocks.m
+summary: The same derivatives as [[adjust.image_jacobian|adjust-image_jacobian]], returned as dense blocks instead of sparse triplets: for every residual row, 24 motion entries (8 mean-motion parameters, 4 angular knots, 12 translation knots) with their global column numbers, and 3 landmark entries. This is what lets [[adjust.schur_setup|adjust-schur_setup]] form the normal equations with small dense products.
+novel: Dense block Jacobian for the Schur solver (2026-10-11). The sparse assembly was 40 % of each LM iteration; with every row's 27 entries kept as dense blocks the normal equations become per-segment dense products and the sparse library is not needed at all, which also removes the main obstacle to C code generation for the Jetson.
+---
+## | Signature And Help
+Outputs: motion values, their global columns, landmark values, landmark ids, residual rows, spline segments.
+## @M = prob.M; | Sizes
+Observations and knots.
+## @% Pose, camera-frame points, and the rotated (untranslated) points | Points In The Camera Frame
+As in the sparse version.
+## @% Depth used by the projection -- frozen at the limit past it | Clamped Depth
+As in the sparse version.
+## @% Factor 1: how each residual type reacts to the point | The G Rows
+Normal, tangent and depth.
+## @% Factor 2: how the point moves for each parameter type | Angle And Axis Derivatives
+The axis, `∂Y/∂θ`, and the two axis-tangent derivatives from Rodrigues' formula.
+## @R_col = {[R.r11, R.r21, R.r31] | Rotation Columns
+`∂Y/∂X`.
+## @% Global column of every slot, shared by the three residual types | Column Numbers Per Slot
+Slots 1–8 are parameters 1–8; slots 9–12 the four angular knots `8 + bI`; slots 13–24 the three coordinates of each of the four translation knots `8 + K + 3(bI − 1) + d`.
+## @% Residual types: normal rows (2i-1), tangent rows (2i), depth rows | Row Numbers Per Type
+As in the sparse version; depth rows only where active.
+## @Am  = cell(3, 1); | Containers
+One block set per residual type.
+## @for q = 1:3 | Loop Over Types
+Selection, G, times and basis weights.
+## @% Residual sensitivity to the rotation angle, shared by omega and k | Angle Sensitivity
+`g_theta`.
+## @A = zeros(n, 24); | Fill The Motion Block
+Slot by slot: axis tangents, rate, centre, drift, angular knots (`g_theta·B`) and translation knots (`−G_d·B_b`).
+## @Bq = zeros(n, 3); | Fill The Landmark Block
+`−G·R_d` for d = 1, 2, 3.
+## @Am{q}  = A; | Store The Type
+Blocks, columns, landmark ids, rows and segments.
+## @Am  = vertcat(Am{:}); | Concatenate
+All types stacked.

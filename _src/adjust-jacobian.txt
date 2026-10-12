@@ -1,0 +1,12 @@
+title: adjust.jacobian
+file: +adjust/jacobian.m
+summary: Assembles the full sparse Jacobian over the free columns from the image and prior triplets, optionally scaling each row by the Cauchy weight first (cheaper than multiplying by a diagonal matrix afterwards). Used by the sparse solver path only.
+---
+## | Signature And Help
+Problem, trajectory, landmarks and optional row weights.
+## @[ri, ci, vi] = adjust.image_jacobian(prob, tr, X); | Collect Triplets
+Image and prior triplets concatenated.
+## @% Row weights on the values: cheaper than a diagonal sparse product | Weight The Rows
+Each value is multiplied by its row's weight.
+## @% Drop frozen parameters and renumber the rest into solver columns | Frozen Columns Out
+Entries whose global parameter maps to column 0 are dropped; the rest are renumbered and the sparse matrix built.

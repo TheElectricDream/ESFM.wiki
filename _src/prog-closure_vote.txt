@@ -1,0 +1,34 @@
+title: prog.closure_vote
+file: +prog/closure_vote.m
+summary: Closes the rotation over the whole recording at once. At every attempt time (every 2 s), the landmarks that have been hidden for a while are projected under the trajectory with its rotation history scaled by each candidate rate scale (±10 % in 0.25 % steps), and the number of them that find events to claim is the vote for that scale. Summed over all attempts, the true scale collects votes everywhere, while a landmark that lands one solar-cell pitch off votes for a different scale at every age and smears out. Nothing is accepted here; `main.m` applies the winning scale and rebuilds the map.
+novel: Offline rate-scale closure by summed votes. A hidden landmark's phase error grows with its age, so the vote is over a RATE scale, not a phase offset, and it is summed over the recording instead of being accepted per attempt: this removed the "alias lottery" of the online closure, where a few votes decided which 5° alias was accepted (ROT-NOM 12.4° → 1.05° with no accepted closure at all). Image shifts of ±6 px absorb a small translation error. Since 2026-10-11 one search tree per attempt serves all 81 scales × 5 shifts and the gates run for every (landmark, scale, shift, event) pair at once, 8× faster with bit-identical votes.
+math: For a hidden landmark first seen at age `age = tc − t_first`, scaling the rate by s changes its predicted angle at tc by `(s − 1)·ω·age`. The landmark votes for s if, projected under that angle, at least `min_claim_events` events pass the same four gates as in [[prog.associate|prog-associate]] (looser normal and tangent gates). The score of s is the sum over attempts of the maximum over shifts of the number of voting landmarks.
+---
+## | Signature And Help
+The map after the loop, the events, configuration and camera; returns the winning scale, the vote matrix, the scales and the attempt times.
+## @ccfg   = cfg.closure; | Scales And Attempts
+The candidate scales and the attempt times from the end of the initialisation window to the end of the recording.
+## @tr = map.traj; | First And Last Sight Of Every Landmark
+From the observations; the landmarks allowed to vote are the live ones with enough observations.
+## @dt   = cfg.data.slice_s; | Constants
+Slice length, the half step for the predicted flow, image size and margin, the shifts, and the claim threshold.
+## @votes = nan(numel(attempts), n_sc); | Loop Over Attempts
+A row of NaN per attempt until it is evaluated.
+## @% Hidden landmarks: unseen for t_hidden, with a history | Hidden Landmarks
+Landmarks unseen for `t_hidden_s` before this attempt; too few and the attempt is skipped.
+## @% This slice's events, warped to tc, indexed once for every | The Attempt's Events
+The accepted events of the slice around the attempt time, warped to it, and one KD-tree over them.
+## @X   = map.X(hidden, :); | The Hidden Set
+Their coordinates, latest normals and ages.
+## @theta0 = traj.angle(tr, tc); | The Unscaled Pose
+Angle and translation at the attempt time and a half step either side (for the predicted flow).
+## @% Every (landmark, scale) at once; row q = l + L (s - 1) | Project Under Every Scale
+The angle offset of every landmark under every scale, laid out as one long vector; the projections, predicted flows and visibility of all (landmark, scale) pairs in three projection calls.
+## @% Queries: every visible (landmark, scale) under every shift; query | Queries Under Every Shift
+Each visible pair under each shift is one query; one range search answers them all; the neighbour lists are flattened into (query, event) pairs.
+## @% Claim gates for every (query, event) pair: on the edge line, | The Four Gates
+Across-edge and along-edge offsets in the event's frame, the direction agreement with the predicted flow, the orientation agreement with the landmark's normal; per query, the number of passing events; a query "claims" with at least `min_claim_events`.
+## @% Landmarks claiming per (scale, shift); the vote of a scale is | Count The Votes
+Each query maps back to its scale and shift; the claims are counted per (scale, shift) and each scale takes its best shift.
+## @total = sum(votes, 1, 'omitnan'); | The Winner
+The scale with the largest summed vote.

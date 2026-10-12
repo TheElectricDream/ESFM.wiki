@@ -1,0 +1,45 @@
+title: config
+file: config.m
+summary: Every parameter of the pipeline in one function, grouped by the stage that reads it, each with a comment saying what it does and, where it was tested, what happened when it was changed. The tags in the comments carry meaning: FIXED values were validated and should not need tuning, DERIVED values are computed from others, EXPERIMENT values are still under test. Event Studio reads these tags to decide what to show as tunable.
+standard: A configuration file; what is novel is documented on the pages of the stages that read each section.
+---
+## | Signature And Help
+`cfg = config()` takes nothing and returns the struct.
+## @% data: sets the import parameters | Data: The Recording
+Folder and file of the HDF5 recording and the time window used, in seconds from the recording's first event.
+## @% camera: set the camera intrinsics | Camera: The Calibration File
+The OpenCV XML next to this file; the image size is read from it too.
+## @MIN_EVENTS  = 3; | Shared Constants
+Six numbers several sections use: the events that make a feature, the pixel gate, the largest acceptable landmark RMS, the samples that make a track trustworthy, the longest gap a track may go unseen, and the LM iteration budget of the joint adjustments.
+## @% output: where results go, and the metric scale | Output And Scale
+The output folder; the known panel span the blind scale is fitted to; optional endpoint ids for an exact scale.
+## @% data | Slice Length
+0.1 s slices everywhere (tracker, loop, closure).
+## @% surface: the plane fit is done in a normalized space | Surface Flow
+Cell size and stride (overlap), the temporal window and the time scale derived from it, the minimum events per cell, the time-normal and planarity thresholds, the warped-support minimum, the polarity split and the second temporal grid. See [[surface.compute|surface-compute]] and [[surface.fit_cells|surface-fit_cells]].
+## @% track: 2D Kalman tracker, shared by the seed tracks, the | 2-D Tracker
+The claim disc and seed cell, the minimum events and length, the allowed misses, the direction gate, the seed coherence, the measurement and process noises, the seed covariances and the dormant/resume settings. See [[track.track_events|track-track_events]].
+## @% adjust: robust bundle adjustment. Image residuals are in pixels, so | Adjuster
+The tangent weight, the Cauchy scale, the depth limit and hinge weight, the curvature and velocity priors, the pull and gauge weights, and the LM damping constants. See [[adjust.refine|adjust-refine]] and [[adjust.prior_residuals|adjust-prior_residuals]].
+## @% Convergence and solver (2026-10-11). The LM budgets are ceilings: a | Convergence And Solver
+The relative cost tolerance, how many consecutive small decreases mean convergence, and which solver (`schur` or `sparse`).
+## @% warm: the seed tracks that every re-association pass starts from, | Seed Tracks
+Settings shared with the adjuster, whether the drift is free, the iteration budget and the 6 s seed window.
+## @cfg.traj.knot_spacing_s  = 1.0; | Knot Spacing
+The spline's knot spacing: the shortest time scale of rate changes the model can follow.
+## @% init: the motion from 2D tracks over a long window (warm.init_tracks), | Initialisation
+The 48 s window, the 10 s chunks, the minimum track length, the rate seeds, the axis guess, the iteration budgets, the rejection rounds and their thresholds, the re-association rounds and their minimum observations. See [[warm.init_tracks|warm-init_tracks]].
+## @% Multi-start pruning and thinning (2026-10-11). Every start first runs | Pruning And Thinning
+The pruning subsample and iterations, how many starts survive, the optional thinning (off), and the early stop of the rejection rounds.
+## @% closure: the offline rate-scale vote over the whole recording | Closure
+Attempt spacing, the hidden time, the minimum observations and hidden landmarks, the candidate scales, the looser claim gates, the image shifts, the maximum passes and the verification tolerance. See [[prog.closure_vote|prog-closure_vote]].
+## @% filter: landmarks off the local surface (prog.plane_filter) | Surface Filter
+Neighbourhood radius, minimum neighbours and the plane tolerance in metres. See [[prog.plane_filter|prog-plane_filter]].
+## @% prog: progressive map building | Progressive Loop
+The local-adjustment cadence and window, the global-growth factor, the flow half step, the claim gates and orientation threshold, the correction budget, the local and global budgets, and the candidate gate, gap, minimum events and seed cell.
+## @% (the alpha-beta gains cand_pos_gain / cand_vel_gain were removed with | Removed Gains
+A note that the alpha-beta candidate gains no longer exist.
+## @cfg.prog.cand_min_samples       = 12; | Candidate Promotion
+Samples and turn needed before triangulation, the depth limit and the RMS limit for promotion. See [[prog.promote_candidates|prog-promote_candidates]].
+## @% final: offline refinement after the loop | Final Refinement
+Minimum observations, the two iteration budgets, the RMS limit and the revisit fraction. See [[prog.final_refinement|prog-final_refinement]].

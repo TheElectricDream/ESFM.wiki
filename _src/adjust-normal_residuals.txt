@@ -1,0 +1,8 @@
+title: adjust.normal_residuals
+file: +adjust/normal_residuals.m
+summary: The plain across-edge pixel error of every observation under a trajectory and a map: observed minus projected, dotted with the edge normal. Used for rejection decisions and reporting outside the adjuster.
+---
+## | Signature And Help
+Trajectory, landmarks, observations and the camera.
+## @[R, T] = traj.pose(trajectory, observations(:, 1)); | Project And Dot With The Normal
+Poses at the observation times, the projection of each observation's landmark, and the pixel difference projected on the normal.

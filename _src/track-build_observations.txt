@@ -1,0 +1,24 @@
+title: track.build_observations
+file: +track/build_observations.m
+summary: Rearranges the tracks into a time-aligned table: one slice per row, one track per column, with the pixel position and edge normal where the track was seen and NaN elsewhere. Tracks with fewer than two samples are dropped. This makes "which tracks were visible at slice k, and where" a plain array lookup.
+---
+## | Signature And Help
+Track histories and the slice centre times in; the F×N×4 table and the ids of the kept tracks out.
+## @% Start by converting the time vector into a column | Column Of Times
+Defensive reshaping.
+## @% Handle any preamble | Sizes
+Number of slices and tracks.
+## @% Count up the shared time steps and input tracks | All Missing To Start
+The table starts as NaN everywhere; `keep` records which tracks pass.
+## @% We should define a tolerance for matching time stamps | Time Tolerance
+Track samples carry the slice centre time, which must match a slice time exactly up to rounding; the tolerance is a few units of floating-point spacing, and never more than a quarter of the slice spacing so two slices cannot both match one sample.
+## @% Now we process the tracks | Loop Over Tracks
+Each history is a list of `[time, x, y, nx, ny]` rows.
+## @% Match the timestamps to the slice indices | Which Slice Each Sample Belongs To
+`ismembertol` finds, for every sample time, the slice with that time; every sample must match, otherwise the tracker and this function disagree about the slices and an assertion fires.
+## @% Reject tracks with single samples | Need Two Samples
+A single sample gives no motion to use.
+## @% Store the measurements -- all unobserved slices remain NaN | Fill The Table
+The four columns of the history go into the track's column at the matched slice rows.
+## @% Finally we remove rejected tracks and keep their IDs | Compact The Table
+Only kept tracks remain as columns; their original ids are returned.

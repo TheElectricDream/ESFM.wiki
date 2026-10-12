@@ -1,0 +1,18 @@
+title: io.export_result
+file: +io/export_result.m
+summary: Writes everything the pipeline produced to the output folder: the full result struct as a MAT file, the final cloud as two PLY files (model units and metres), and three CSV tables (landmarks, refined poses, every observation with its residual) that can be read without MATLAB.
+---
+## | Signature And Help
+Takes the result struct from [[prog.package_result|prog-package_result]] and the folder to write into.
+## @if ~exist(folder, 'dir') | Create The Folder
+The output folder is created if it does not exist.
+## @save(fullfile(folder, 'result.mat') | MAT File And Clouds
+The whole result is saved in MAT version 7.3 (the only version that allows files above 2 GB, which a long run's observations can reach). The cloud is written twice with [[io.write_ply|io-write_ply]]: in the solver's model units, and scaled to metres.
+## @% Landmarks | Landmarks Table
+One row per landmark: its original id in the map, its coordinates in model units and in metres, and how many observations it has. `array2table` with named columns makes a self-describing CSV.
+## @% Refined poses | Poses Table
+One row per sampled time with the translation (model units and metres), the nine rotation entries and the spin angle and rate. The comment records the column order of the rotation: MATLAB's `reshape` stacks columns, so the entries come out as R11, R21, R31, R12, … (column-major).
+## @% (The online pose table | The Online Table Is Gone
+The real-time pose table of the earlier online version was removed when the pipeline became offline; the fenced comment marks where it was.
+## @% Observations, with both ID conventions | Observations Table
+Every observation with its time, the landmark's original id and its row in the final cloud, the pixel position, the edge normal and the final normal residual in pixels. This table is what the scoring scripts and the Studio's views read.

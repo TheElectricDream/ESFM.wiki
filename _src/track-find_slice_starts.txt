@@ -1,0 +1,12 @@
+title: track.find_slice_starts
+file: +track/find_slice_starts.m
+summary: For sorted event times and a set of slice boundaries, finds the index of the first event at or after each boundary, without a search per boundary.
+---
+## | Signature And Help
+Sorted times and the boundary times in; one index per boundary out (N+1 when no event follows a boundary).
+## @% Create boundary bins from -infinity | Bins Around The Edges
+Adding −∞ and +∞ to the edges makes bins that cover every event.
+## @% Count how many events fall into each bin | Events Per Bin
+`histcounts` counts them in one pass.
+## @% Calculate the starting index for each slice | Cumulative Sums
+The first event of bin k is one past the number of events before it, which the cumulative count gives.

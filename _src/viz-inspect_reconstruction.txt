@@ -1,0 +1,28 @@
+title: viz.inspect_reconstruction
+file: +viz/inspect_reconstruction.m
+summary: Checks that a saved result is internally consistent and plots it: the final cloud reprojected through the refined trajectory must reproduce the stored residuals, scaling must not change projections, every pose rotation must be a proper rotation. Then three figures: clouds, map growth and residuals; the refined trajectory; a reprojection spot check. It is the last step of `main.m` and the only figure code the pipeline keeps.
+---
+## | Signature And Help
+The result struct; a table of checks.
+## @X   = result.X; | Inputs
+The cloud, the observations with compact ids, the camera; shape and id checks.
+## @%% Consistency checks | Reproject Everything
+Poses at every observation time, projections, across-edge residuals and their RMS.
+## @% Scaling points and translations together must not change projections | Scale Check
+Projecting the metric cloud with the metric translations must give the same pixels.
+## @% The stored residuals must match the recomputed ones | Residual Check
+Maximum difference between stored and recomputed residuals.
+## @% Every sampled pose rotation must be a proper rotation | Rotation Check
+Orthonormality and determinant one for every sampled rotation.
+## @checks = table(size(X, 1) | The Checks Table
+Printed, then asserted below tolerance.
+## @%% Figure 1: clouds, map growth, residuals | Figure 1
+Seed and warm clouds when stored (not in the offline pipeline), the final cloud coloured by observation count, map growth over time, the explained fraction, and the residual histogram.
+## @%% Figure 2: refined trajectory, and the online estimate if stored | Figure 2
+Translation, angle and rate over time; the online comparison only when an older result stored it.
+## @%% Figure 3: reprojection spot check around the middle of the run | Figure 3
+Observations near the middle of the run with their projections, joined by lines.
+## @%% Save the figures next to the result, if a run folder is known | Save
+When the result names a run folder the three figures are exported there.
+## @function plot_cloud(P, c, ttl) | Cloud Helper
+A 3-D scatter coloured by an optional value, or a placeholder text when there is nothing to plot.

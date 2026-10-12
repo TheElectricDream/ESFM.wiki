@@ -1,0 +1,29 @@
+title: main
+file: main.m
+summary: The pipeline, stage by stage, as one script. It reads the recording, undistorts the events, computes normal flow, builds seed tracks, initialises the motion from 48 s of chunked tracks, rebuilds the map under that motion twice, runs the progressive loop to the end of the recording, closes the rotation with the summed vote and rebuilds the map under the corrected motion, refines, filters and exports. The `%% [step] Name` markers split it into the steps Event Studio runs one at a time; they are plain comments to MATLAB (and work with Run Section).
+novel: The whole chain is the contribution: an offline point-cloud reconstruction of a spinning target from events alone, where the motion is a nuisance parameter. Each stage's own novelty is boxed on its page: [[surface.compute|surface-compute]], [[track.track_events|track-track_events]], [[warm.init_tracks|warm-init_tracks]], [[prog.step|prog-step]], [[prog.closure_vote|prog-closure_vote]], [[prog.plane_filter|prog-plane_filter]], [[adjust.refine|adjust-refine]].
+---
+## | Preamble
+A clean workspace and the definitions of the words used throughout (landmark, observation, track, whiten, prior), then the note that the pipeline is offline.
+## @%% [step] Configuration | Configuration
+[[config|config]] builds `cfg`.
+## @%% [step] Load Events | Load Events
+[[io.load_events|io-load_events]] reads the window of the recording.
+## @%% [step] Undistort | Undistort
+[[io.read_calibration|io-read_calibration]] reads the intrinsics and [[geom.undistort_equidistant|geom-undistort_equidistant]] moves every event into the pinhole image; the event struct takes the undistorted positions.
+## @%% [step] Surface Flow | Surface Flow
+[[surface.compute|surface-compute]] gives every event an accept flag and a normal flow. The commented lines are the baseline comparison.
+## @%% [step] Seed Tracks | Seed Tracks
+The tracker on the first 6 s of accepted events; the tracks are turned into the solver's measurement lists ([[track.build_observations|track-build_observations]], [[track.flatten_observations|track-flatten_observations]]) and kept as `seed`: every re-association pass starts its map from them.
+## @%% [step] Initialisation | Initialisation
+[[track.track_chunks|track-track_chunks]] over the 48 s window, [[warm.init_tracks|warm-init_tracks]] for the motion, [[traj.extrapolate|traj-extrapolate]] to continue the spline past the window.
+## @%% [step] Re-Association | Re-Association
+Two rounds of [[prog.reassociate|prog-reassociate]] over the window: the map rebuilt under the motion, then motion and map refined together.
+## @%% [step] Progressive Loop | Progressive Loop
+The slices from the end of the window to the end of the recording ([[prog.slice_events|prog-slice_events]]); per slice [[prog.step|prog-step]], a local adjustment every knot spacing ([[prog.local_adjust|prog-local_adjust]]), a global adjustment when the map grew by a quarter ([[prog.global_adjust|prog-global_adjust]]); a log row per slice and a progress line every 10 s.
+## @%% [step] Closure | Closure
+[[prog.closure_vote|prog-closure_vote]] picks the rate scale; the rotation history is scaled by it, the map rebuilt by [[prog.reassociate|prog-reassociate]] over the whole recording, and a verification vote decides whether to apply the correction once more.
+## @%% [step] Refine, Filter & Export | Refine, Filter And Export
+[[prog.final_refinement|prog-final_refinement]], the metric scale ([[prog.calibrate_scale|prog-calibrate_scale]]), the surface filter ([[prog.plane_filter|prog-plane_filter]]) applied to the kept landmarks and their observations, [[prog.package_result|prog-package_result]] and [[io.export_result|io-export_result]]; the summary lines.
+## @%% [step] Inspect (Figure) | Inspect
+[[viz.inspect_reconstruction|viz-inspect_reconstruction]] checks and plots the result.

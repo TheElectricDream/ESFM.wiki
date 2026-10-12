@@ -1,0 +1,12 @@
+title: prog.find_ambiguous
+file: +prog/find_ambiguous.m
+summary: Flags visible landmarks whose predicted edges coincide with another visible landmark's: on the same line, with a similar orientation, moving the same way. Events near such an edge could belong to either, so claims by these landmarks are marked as not mature (they still claim, but the diagnostic speed ratio ignores them).
+---
+## | Signature And Help
+The predictions, their latest normals and the configuration.
+## @L = numel(pred.ids); | Start Unflagged
+Nothing is ambiguous until a pair is found; fewer than two visible landmarks cannot form a pair.
+## @% Candidate pairs: visible predictions within the tangent gate of each | Nearby Pairs
+A range search of the visible predictions against themselves finds every pair closer than the tangent gate.
+## @% Each pair tested once, from its lower index, all pairs at once | Test All Pairs At Once
+The pair lists are flattened; each pair is kept once (higher index against lower). Same line: the offset between the two predictions projected on the first's normal is within the normal gate. Same orientation: the normals agree beyond the cosine threshold. Same motion: both predicted flows have the same sign along the normal. Pairs that pass flag both landmarks.

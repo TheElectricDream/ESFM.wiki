@@ -1,0 +1,21 @@
+title: adjust.image_residuals
+file: +adjust/image_residuals.m
+summary: The pixel error of every observation, split across and along its edge, plus a penalty for landmarks that come closer than the minimum depth. The projection freezes the depth at that minimum so the image residual stays bounded and continuous, and the separate hinge row grows with the violation.
+novel: Edge-aligned residuals. A point feature gives a 2-D error; an edge fragment only locates the point across the edge. The residual is therefore the pixel error projected on the edge normal (weight 1) and on the tangent (weight 0.15), so the adjuster trusts what the event camera measures and is only gently guided along the edge. The depth hinge follows Parameshwara et al. (DiffPoseNet, CVPR 2022).
+---
+## | Signature And Help
+The help explains the across/along split and the depth hinge.
+## @% First we calculate the pose for all of the observations | Camera-Frame Points
+[[adjust.observation_pose|adjust-observation_pose]] gives the pose at every observation's time; [[geom.apply_pose|geom-apply_pose]] moves each observation's landmark into the camera frame.
+## @% Next we flag observations that are past the depth limit | Depth Flags
+Which points are closer than `min_depth`.
+## @% Now we clamp the depth values to the limit for the projection | Clamp The Depth
+Depths below the limit are replaced by the limit for the projection, so the image residual has exactly zero derivative with respect to depth there and cannot blow up.
+## @% We apply the ideal pinhole projection | Project
+`f·Y/Z + c` with the clamped depth.
+## @% Compute the residuals (pixel error), making sure we keep the normals | Across And Along
+The pixel difference projected on the weighted normal and tangent directions.
+## @% Whiten image residuals and apply the depth-violation penalty | Interleave
+Normal and tangent rows alternate per observation.
+## @% Finally we apply the cheirality penalty | Depth Hinge
+Zero for valid depths, growing linearly with the violation for points that crossed the limit.

@@ -1,0 +1,48 @@
+title: geom.triangulate
+file: +geom/triangulate.m
+summary: Finds the 3-D position of every landmark from its 2-D observations and the camera pose at each observation time, by linear least squares (the direct linear transform). It is the pipeline's starting point for a landmark before the non-linear adjustment refines it. The twist for an event camera is that an edge observation only locates the point across the edge, so the equation along the edge is down-weighted.
+novel: Edge-aware triangulation. An event camera sees edges, not corners: an observation says where the edge is across its normal, almost nothing along it. The two DLT equations of each observation are rotated into the edge's normal and tangent directions and the tangent equation is multiplied by a small weight (`cfg.adjust.tangent_weight`, 0.15), so the solution is pinned by the well-measured direction and only gently by the other.
+math: With normalised coordinates `m = (u − c)/f` and the pose `Y = R·X + T`, the pinhole projection gives two linear equations in X per observation: `(mₓ R₃ − R₁)·X = T₁ − mₓ T₃` and `(m_y R₃ − R₂)·X = T₂ − m_y T₃`, where Rᵢ is row i of R. Stacking the equations of all observations of one landmark and solving `AᵀA X = Aᵀb` gives the least-squares point.
+---
+## | Signature And Help
+Per-observation poses, landmark ids, pixel positions and edge normals, the number of landmarks, the tangent weight and the camera. Returns the points and optionally their covariances.
+## @% A reminder about theory | The Projection Equation
+The comment recalls `x = K(RX + T)`; the code works in normalised coordinates so K is removed first.
+## @% First, we reverse the focal-length | Normalised Coordinates
+Undo the principal point and the focal lengths, giving `mX`, `mY` per observation.
+## @% Now we generated the equations | First DLT Row
+`A1` is the coefficient row of the first equation for every observation: `mX·R₃ − R₁`, built from the rotation columns.
+## @A2 = [mY | Second DLT Row
+The same for the second image coordinate: `mY·R₃ − R₂`.
+## @b1 = T(:,1) | Right-Hand Sides
+The translation terms that go with the two rows.
+## @% Let's define some empty cells | Accumulators
+`AtA` holds a 3×3 normal matrix per landmark and `Atb` a 3-vector, both filled by summing over the landmark's observations.
+## @% Now, an edge will give a strong | Why Rotate The Equations
+The comment explains the edge problem: across the edge the measurement is good, along it weak.
+## @% We already have the normal | The Tangent Direction
+The tangent is the normal rotated by 90°; the rotation matrix is written out with `cosd` and `sind` for clarity.
+## @% Calculate the NORMAL direction | The Across-Edge Equation
+Combining the two rows with the normal's components gives the equation that measures position across the edge; weight 1.
+## @% Calculate the TANGENTIAL direction | The Along-Edge Equation
+The combination with the tangent measures position along the edge, multiplied by the small weight `eps_w`.
+## @% Store the equations in the respective | Both Equations In Cells
+Kept together for the residual computation at the end.
+## @% Now we loop through all the 3D coordinates | Build The Normal Equations
+For each coordinate the products of the equation coefficients are summed per landmark with `accumarray` (the comment explains how `ii` groups rows by landmark). This is `AᵀA` and `Aᵀb` for every landmark in one pass, without a loop over landmarks.
+## @% Combine the NORMAL and TANGENTIAL equations for the RHS | The Right-Hand Side
+Sum over the landmark's observations of coefficient × right-hand side, for the normal and the tangent equations.
+## @for cLHS = 1:3 | The Normal Matrix
+Likewise the 3×3 sums of coefficient products.
+## @% Initialize the solution vector X | Solve Each 3×3 System
+One tiny linear solve per landmark; the `1e-9·I` keeps a landmark seen from one direction only (singular system) from crashing the solve.
+## @% Loop through all points and solve | The Loop Over Landmarks
+`squeeze` turns the stored 1×3×3 page into a 3×3 matrix for the backslash solve.
+## @% Calculate the residuals and covariance | Optional Covariance
+Only when the caller asks for the second output.
+## @% Calculate the residuals by taking | Residuals
+`Ax − b` for both equation sets, with the solved point of each observation's landmark.
+## @% Calculate the variance by taking | Residual Variance
+Mean squared residual divided by the degrees of freedom (equations minus the three unknowns per landmark).
+## @% Finally, calculate the covariance | Covariance
+`σ²·(AᵀA)⁻¹` per landmark; its largest eigenvalue says how uncertain the point is.

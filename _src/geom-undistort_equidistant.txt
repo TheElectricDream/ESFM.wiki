@@ -1,0 +1,25 @@
+title: geom.undistort_equidistant
+file: +geom/undistort_equidistant.m
+summary: Converts raw pixel positions from the fisheye lens into the positions an ideal pinhole camera would have produced, using the equidistant (Kannala-Brandt) model `θ_d = θ(1 + k1 θ² + k2 θ⁴)`. The model cannot be inverted in closed form, so the true angle θ is found with a few Newton steps. Every event goes through this once, so the rest of the pipeline can use the pinhole projection.
+math: In the equidistant model a ray at angle θ from the optical axis lands at normalised radius `r_d = θ_d = θ(1 + k1 θ² + k2 θ⁴)` from the principal point. A pinhole camera would put it at `r = tan θ`. Undistortion therefore finds θ from the measured `r_d`, then rescales the normalised coordinates by `tan θ / r_d`.
+---
+## | Signature And Help
+Distorted pixels in, undistorted pixels out, with the camera struct's focal lengths, principal point and k1, k2.
+## @% First step is to normalize | Normalised Coordinates
+Subtracting the principal point and dividing by the focal lengths turns pixels into the normalised image plane, where the lens model is defined.
+## @% Calculate the distorted radial | The Measured Radius
+The distance of each normalised point from the optical axis; in this model it equals θ_d.
+## @% Initial guess | Start Newton From θ = θ_d
+For a mild lens θ_d is close to θ, so it is a good starting point.
+## @% Iterate; the model | A Fixed Number Of Newton Steps
+Eight iterations are more than enough for this lens (k1 is small); a fixed count keeps the code vectorised over all events.
+## @% Calculate the square of the pinhole | θ²
+Computed once per iteration because the polynomial uses θ² and θ⁴.
+## @% Calculate the function value | The Residual And Its Slope
+`f_val` is how far the model evaluated at the current θ is from the measured θ_d; `f_der` is the derivative of the model with respect to θ. When `f_val` is zero, θ is the answer.
+## @% Apply Newton's method | The Newton Update
+θ ← θ − f/f′, for all events at once.
+## @% Now we need to reproject | From Angle Back To The Pinhole Radius
+The pinhole radius is tan θ; `scale` is the factor that takes the distorted radius to it. Points at the very centre (θ_d ≈ 0) keep scale 1 to avoid 0/0.
+## @% Finally we apply the scaling | Back To Pixels
+The normalised coordinates are scaled and converted back with the same focal lengths and principal point, giving undistorted pixel positions.

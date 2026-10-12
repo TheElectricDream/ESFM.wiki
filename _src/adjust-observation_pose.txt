@@ -1,0 +1,14 @@
+title: adjust.observation_pose
+file: +adjust/observation_pose.m
+summary: The same as [[traj.pose|traj-pose]], evaluated at every observation time, but using the spline indices and weights precomputed in [[adjust.setup_problem|adjust-setup_problem]] instead of recomputing them in every iteration.
+---
+## | Signature And Help
+Problem and trajectory in; rotation columns, translations and angles per observation out.
+## @% First we calculate the rotation angle, which is the constant-rate | The Angle
+The mean rate times the time since `t0` plus the weighted sum of the four active angular coefficients. The reshape guards a MATLAB quirk: indexing a vector with a single row of indices would return a row.
+## @% Next we apply the translation correct going one axis at a time | Translation Correction
+The same weighted sum for each of the three translation columns.
+## @% Combine the baseline translation with the spline correction | Translation
+Starting position, drift and correction.
+## @% Construct the planar rotation matrix from the evaluated angle | Rotation
+[[geom.rodrigues|geom-rodrigues]] about the fixed axis.

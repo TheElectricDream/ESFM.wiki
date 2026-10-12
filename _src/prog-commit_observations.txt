@@ -1,0 +1,12 @@
+title: prog.commit_observations
+file: +prog/commit_observations.m
+summary: Appends a slice's claimed observations to the map and counts one more observation for every landmark that claimed.
+---
+## | Signature And Help
+The map and the claim rows.
+## @if isempty(rows) | Nothing To Commit
+Return unchanged.
+## @map.O = [map.O; rows]; | Append
+The rows join the observation list.
+## @% A landmark claims at most once per slice, so this is +1 per claim | Count
+Each landmark in the rows gets one more observation.

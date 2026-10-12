@@ -1,0 +1,12 @@
+title: geom.project
+file: +geom/project.m
+summary: Projects object-frame points into the undistorted image with the ideal pinhole model: move each point into the camera frame, divide by its depth, scale by the focal lengths and shift by the principal point. Returns the pixel positions and the camera-frame points.
+---
+## | Signature And Help
+Per-row rotation and translation (see [[geom.apply_pose|geom-apply_pose]]), M×3 points and the camera struct.
+## @% Calculate the rigid transform | Into The Camera Frame
+[[geom.apply_pose|geom-apply_pose]] gives the points as seen from the camera: x right, y down, z forward.
+## @% Make sure we don't break | Guard The Depth
+A depth of exactly zero would divide by zero, so depths are clamped to a tiny positive value; the adjuster handles points behind the camera separately with its depth hinge.
+## @% Project the object-frame points | Pinhole Projection
+Pixel u = fx·X/Z + cx and v = fy·Y/Z + cy, for all points at once. The result is in the undistorted image, the same frame the events were moved into by [[geom.undistort_equidistant|geom-undistort_equidistant]].

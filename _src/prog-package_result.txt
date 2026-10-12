@@ -1,0 +1,16 @@
+title: prog.package_result
+file: +prog/package_result.m
+summary: Assembles the final result: the filtered cloud, its observations with both the original ids and compact row numbers, the refined trajectory sampled at every slice time, diagnostics, the camera and the configuration, and the metric scale.
+---
+## | Signature And Help
+The final struct, the map, the loop log, camera and configuration.
+## @result.traj   = final.traj; | Trajectory And Cloud
+The kept landmarks with their original ids and observation counts.
+## @% Observations: original IDs in O, compact IDs (rows of X) in | Two Id Conventions
+`O` keeps the map's ids; `observations` has the row in the final cloud instead; every observation must refer to a kept landmark.
+## @result.normal_residual_px = final.dn; | Diagnostics
+Residuals, their RMS, the revisit flags, the loop log, the camera and the configuration.
+## @% Metric scale (reporting only) | Scale
+[[prog.calibrate_scale|prog-calibrate_scale]] and the cloud in metres.
+## @% Refined poses at every slice time over the whole interval | Poses
+[[traj.sample_refined_trajectory|traj-sample_refined_trajectory]] at every slice time.

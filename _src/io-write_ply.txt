@@ -1,0 +1,10 @@
+title: io.write_ply
+file: +io/write_ply.m
+summary: Writes a point cloud as an ASCII PLY file, the simplest format that point-cloud viewers (MeshLab, CloudCompare, Open3D) read directly.
+---
+## | Signature And Help
+Takes the output path and an N×3 matrix of points.
+## @fid = fopen | Open The File
+The file is opened for writing; `assert` turns a failed open (bad folder, no permission) into a clear error. `onCleanup` registers the close, so the file is closed even if the write below fails.
+## @fprintf(fid, 'ply | Header And Points
+The PLY header declares an ASCII file with N vertices, each having three double properties x, y, z. The points are then printed one per line; the transpose `points'` makes `fprintf` walk the matrix row by row (MATLAB consumes arrays column-first) with full precision (`%.17g`).

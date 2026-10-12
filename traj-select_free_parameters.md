@@ -1,0 +1,158 @@
+# traj.select_free_parameters
+
+*File `+traj/select_free_parameters.m` · 67 lines · package `+traj`*
+
+| ℹ️ **Standard Technique** |
+| --- |
+| This function implements a known method or plain bookkeeping; the novelty of the pipeline lies elsewhere. |
+
+## What It Does
+
+Chooses which entries of the flat parameter vector an adjustment may change: optionally the mean motion (with or without the drift), and the spline coefficients active inside a time window. Returns their indices.
+
+## Line By Line
+
+Every line of the file, in order. The code is quoted from the file itself.
+
+### 1. Signature And Help
+
+*Lines 1–29*
+
+```matlab
+function [cols] = select_free_parameters(trajectory, mean_free, knots_upto,...
+    knots_from, free_V)
+    %   This function is used to select which motion parameters the
+    %   opimization is allowed to modify for any particular optimization
+    %   run. The optimization treats the 'trajectory' as a single flat
+    %   vector with a length of 8+4K, where 'K' is the number of spline
+    %   coefficients and the order is set in the function
+    %   'increment_trajectory'. 
+    %
+    %   Inputs:
+    %       TRAJECTORY -> Struct, contains t0, h, n_seg, and K to convert
+    %           time into indices
+    %       MEAN_FREE -> Logical, if true it allow mean-motion, if false no
+    %           mean-motion allowed
+    %       KNOTS_UPTO -> Scalar [s], sets the end of the window whose
+    %           spline coefficients are used
+    %       KNOTS_FROM -> Scalar [s], sets the start of the window
+    %       FREE_V -> Logical, if true the mean drift is added to the
+    %           mean-motion block, if false V is left at the current value
+    %
+    %   Outputs:
+    %       COLS -> [P, 1], indices into the 8 + 4K trajectory parameter
+    %           vector that the optimier can modify -- mean-motion indices
+    %           are (1:5) or (1:8) depending on MEAN_FREE, angular
+    %           coefficients are (8+j), translation coefficients are
+    %           (8+K+3(j-1)+i:3) for every coefficient j active in the
+    %           window
+    
+
+```
+
+The flags and the window are described in the help; the index layout matches [[traj.increment_trajectory|traj-increment_trajectory]].
+
+### 2. Mean-Motion Indices
+
+*Lines 30–42*
+
+```matlab
+    % Check if the 'mean_free' boolean is true or false, if it is 'true'
+    % then we also check if free_V is true or false - Then we set the
+    % indices for those parameters accordingly
+    if mean_free
+        if free_V
+            cols = 1:8;
+        else
+            cols = 1:5;
+        end
+    else
+        cols = [];
+    end
+
+```
+
+With the mean free, indices 1–8 (or 1–5 without the drift); otherwise none.
+
+### 3. Window Default
+
+*Lines 43–50*
+
+```matlab
+    % Next we check is the 'knots_upto' parameter is empty - if it is, then
+    % we set a default value equal to 't0' which is the start of the
+    % reconstruction interval as defined by 'cfg.data.start_time_s'
+    if ~isempty(knots_upto)
+        if isempty(knots_from)
+            knots_from = trajectory.t0;
+        end
+
+```
+
+A missing window start means the trajectory's reference time.
+
+### 4. Active Coefficients
+
+*Lines 51–58*
+
+```matlab
+        % If 'knots_upto' is defined then we identify all spline
+        % coefficients that influence the trajectory within the range
+        % [knots_from, knots_upto] - remember that every cubic coefficient
+        % for a B-spline shapes FOUR neighbouring segments, and so this
+        % goes past both ends of the window and not just the knots that
+        % fall within it
+        j = traj.spline_active(trajectory, knots_from, knots_upto);
+
+```
+
+[[traj.spline_active|traj-spline_active]] lists the coefficients that shape the window; the comment recalls that each coefficient reaches past the window because a cubic segment uses four of them.
+
+### 5. Their Indices
+
+*Lines 59–64*
+
+```matlab
+        % Finally, we stack up the 'cols' parameter vector to be used in
+        % the optimization
+        cols = [cols, (8 + j)', reshape((8 + trajectory.K + 3 * (j - 1)...
+            + (1:3))', 1, [])];
+    end
+
+```
+
+Angular coefficient j is parameter 8 + j; its three translation coefficients are 8 + K + 3(j − 1) + 1…3.
+
+### 6. As A Column
+
+*Lines 65–67*
+
+```matlab
+    cols = cols(:);
+
+end
+```
+
+The adjuster expects a column.
+
+## Parameters It Reads
+
+From [[config|config]], with the value there and its description:
+
+| parameter | default | meaning |
+| --- | --- | --- |
+| `cfg.data.start_time_s` | `60.0` | T0 [s]: first event time used |
+## Calls
+
+- [[traj.spline_active|traj-spline_active]]
+## Called By
+
+- [[prog.correct_motion|prog-correct_motion]]
+- [[prog.final_refinement|prog-final_refinement]]
+- [[prog.global_adjust|prog-global_adjust]]
+- [[prog.local_adjust|prog-local_adjust]]
+- [[prog.reassociate|prog-reassociate]]
+- [[warm.init_tracks|warm-init_tracks]]
+
+---
+*Generated by `documentation/_tools/make_docs.py` from `+traj/select_free_parameters.m` and `documentation/_src/traj-select_free_parameters.txt`.*

@@ -1,0 +1,10 @@
+title: geom.axis_tangent
+file: +geom/axis_tangent.m
+summary: Builds two unit vectors perpendicular to a given unit axis, completing a right-handed frame. The adjuster moves the spin axis along these two tangent directions, which keeps the axis a unit vector with only two parameters.
+---
+## | Signature And Help
+Takes a unit axis, returns two unit tangents.
+## @if abs(a(1)) < 0.9 | A Helper Vector That Is Not Parallel
+The cross product of the axis with a fixed helper vector gives a perpendicular direction, but it degenerates if the helper is parallel to the axis. So the x axis is used unless the axis points mostly along x, in which case the y axis is used instead.
+## @t1 = t1 / norm(t1) | Normalise, Then The Second Tangent
+The first tangent is scaled to unit length; the second is the cross product of the axis and the first, which is automatically unit length and perpendicular to both.

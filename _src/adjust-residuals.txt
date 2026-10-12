@@ -1,0 +1,10 @@
+title: adjust.residuals
+file: +adjust/residuals.m
+summary: Stacks the full residual vector in the layout the Jacobian uses: image rows, prior rows, depth-hinge rows.
+---
+## | Signature And Help
+Problem, trajectory and landmarks in; the residual vector out, in the documented order.
+## @% This function is basically calling other functions | Image And Prior Residuals
+[[adjust.image_residuals|adjust-image_residuals]] gives the image and depth rows, [[adjust.prior_residuals|adjust-prior_residuals]] the priors.
+## @% We finally just stack all the residuals together | Stack
+Image, prior, depth.

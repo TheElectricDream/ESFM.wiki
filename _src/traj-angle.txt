@@ -1,0 +1,14 @@
+title: traj.angle
+file: +traj/angle.m
+summary: The spin angle at any time: the mean rate times the time since `t0`, plus the angular spline correction.
+---
+## | Signature And Help
+Trajectory and times in, angles in radians out.
+## @tau = t(:) - trajectory.t0; | Time Since t₀
+As a column.
+## @baseline = trajectory.omega * tau; | Mean Rotation
+Constant-rate angle.
+## @correction = traj.spline_eval(trajectory, t, trajectory.k); | Spline Correction
+From [[traj.spline_eval|traj-spline_eval]] with the angular coefficients.
+## @theta = baseline + correction; | Sum
+The total angle.

@@ -1,0 +1,10 @@
+title: traj.sample_refined_trajectory
+file: +traj/sample_refined_trajectory.m
+summary: Samples the final trajectory at the requested times into a plain pose table: 3×3 rotation matrices, translations in model units and metres, the angle and the rate. This is what the exported `poses_refined.csv` contains.
+---
+## | Signature And Comment
+Trajectory, times and the metres-per-unit scale; the comment notes that these come from the final estimate, not from intermediate ones.
+## @[entries, translations] = traj.pose(trajectory, time_s); | Poses And Rotation Matrices
+[[traj.pose|traj-pose]] gives the nine columns; the loop assembles one 3×3 matrix per time.
+## @pose = struct('time_s', time_s | The Table
+Times, rotations, translations in both units, angles, rates and a note of the convention.

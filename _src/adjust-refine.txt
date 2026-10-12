@@ -1,0 +1,36 @@
+title: adjust.refine
+file: +adjust/refine.m
+summary: The pipeline's bundle adjuster. Given a trajectory, a set of landmarks and their observations, it moves the chosen motion parameters and landmarks to minimise the robust reprojection cost plus the priors, with Levenberg–Marquardt. Every joint estimate in the pipeline (initialisation, in-loop corrections, local and global adjustments, closure passes, final refinement) is one call of this function with a different choice of what is free.
+novel: One adjuster, two solvers, a safe accept rule. The cost is a Cauchy robust loss on edge-aligned pixel residuals plus the motion priors; the step is solved either through the full sparse normal equations or, by default, through the Schur complement on dense blocks ([[adjust.schur_setup|adjust-schur_setup]], [[adjust.schur_solve|adjust-schur_solve]]: no sparse matrices, 6× faster, the same step to rounding). A trial step is only accepted when the true robust cost decreases, which makes any approximation in the linearisation safe, and since 2026-10-11 the loop stops once the relative cost decrease stays below `cost_tol` on two consecutive accepted steps, so the iteration budgets are ceilings rather than counts.
+math: Minimise `C(θ) = Σᵢ c² log(1 + rᵢ²/c²) + Σ_prior rₖ²` over the free parameters θ. Each LM iteration solves `(JᵀWJ + λD) d = −JᵀWr` with W the Cauchy reweighting `1/(1 + r²/c²)` on the image rows and D = diag(JᵀWJ) (Marquardt scaling), tries θ + d, keeps it if C fell (λ ← λ/3) and otherwise raises λ (λ ← 4λ) and tries again, up to six attempts.
+---
+## | Signature And Help
+Trajectory, landmarks, observations, the free motion indices (from [[traj.select_free_parameters|traj-select_free_parameters]]), the free landmark indices, an iteration ceiling, the camera and the adjuster settings. Returns the refined trajectory and landmarks and diagnostics.
+## @info = struct('cost', NaN | Diagnostics Start Empty
+Cost, normal RMS, accepted steps, active depth hinges, iterations run and the cost after each.
+## @% Everything that stays constant for this call | Build The Problem Once
+[[adjust.setup_problem|adjust-setup_problem]] precomputes everything that does not change during the iterations (unpacked observations, spline weights, column maps). An empty problem (nothing free or no rows) returns at once.
+## @% Starting residuals and cost | Starting Point
+The residual vector and the robust cost at the input estimate, and the initial damping.
+## @% Solver and convergence settings (2026-10-11) | Solver Choice And Tolerance
+`cfg.adjust.solver` picks the Schur path (default) or the sparse path; `cost_tol` and the streak length define convergence (absent fields disable the test, so older configurations still run every iteration).
+## @for iteration = 1:max_iterations | One LM Iteration
+The cost before the step is kept for the convergence test.
+## @% Reweight: the Cauchy loss enters as a per-row weight | Cauchy Weights
+Each image residual gets weight `1/√(1 + r²/c²)` applied to its Jacobian row and residual; squared, this is the derivative weight of the Cauchy loss, so the weighted least-squares gradient equals the robust cost's gradient. Prior and depth rows keep weight 1.
+## @% Linearize at the current estimate. The row weights | Linearise
+Schur path: [[adjust.schur_setup|adjust-schur_setup]] forms the block normal equations once per iteration. Sparse path: the weighted sparse Jacobian from [[adjust.jacobian|adjust-jacobian]], then `H = JᵀJ`, the gradient and the Marquardt diagonal.
+## @% Try steps with increasing damping until the TRUE robust cost | Damped Attempts
+Up to `max_attempts` solves with growing damping.
+## @if use_schur | Solve For The Step
+Either the dense-block solve or the sparse backslash on `H + λD`.
+## @[tr_trial, X_trial] = adjust.apply_step(prob, tr, X, d); | Try The Step
+[[adjust.apply_step|adjust-apply_step]] applies the step; the residuals and the true robust cost are evaluated at the trial point.
+## @if cost_trial < cost | Accept Or Raise Damping
+A lower cost: keep the trial, reduce the damping, count the step, leave the attempt loop. Otherwise multiply the damping and try a shorter step.
+## @info.cost_trace(iteration) = cost; | Record And Stop Conditions
+The cost after the iteration is recorded; if no attempt helped, or the step is negligible, the loop ends.
+## @% Converged: the robust cost no longer decreases materially | Convergence Test
+The relative decrease of this iteration; below the tolerance for `cost_tol_streak` consecutive iterations means converged.
+## @info.cost_trace = info.cost_trace(1:info.iterations); | Summary
+The trace is trimmed; the final cost, the RMS of the normal residuals (every other image row) and the number of active depth hinges are reported.

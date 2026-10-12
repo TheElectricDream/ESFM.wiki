@@ -1,0 +1,8 @@
+title: geom.rodrigues
+file: +geom/rodrigues.m
+summary: Builds the rotation about a fixed unit axis by an angle, for many angles at once, from Rodrigues' formula `R = cos θ I + (1 − cos θ) a aᵀ + sin θ [a]×`. The nine entries come back as separate columns so that the whole pipeline can transform points with element-wise arithmetic.
+---
+## | Signature And Help
+The axis is one unit vector (the target spins about one axis); θ is a vector of angles, one per time.
+## @R.r11 = | The Nine Entries
+Each entry is Rodrigues' formula evaluated for that position of the matrix. The diagonal entries are `cos θ + aᵢ²(1 − cos θ)`; the off-diagonal entries are `aᵢaⱼ(1 − cos θ)` plus or minus `aₖ sin θ`, the sign following the skew-symmetric cross-product matrix of the axis. All nine are M×1 columns because θ is.
